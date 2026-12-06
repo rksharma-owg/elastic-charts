@@ -1,87 +1,16 @@
-name: Elastic Charts 2946 cloud preflight
+name: Elastic Charts 2946 browser preflight retry
 on:
   push:
     branches: [codex/preflight-elastic-2946]
 permissions:
   contents: read
+  actions: read
 env:
   NODE_VERSION: 24.22.3
   BASE_SHA: 07455d7c2ead1394fb609a9a96a12597b81d2bb9
   PATCH_SHA: 484337d8e5aadef0d8ce60022f47a94d40922d78
 jobs:
-  core:
-    name: Build and Jest (${{ matrix.revision }})
-    runs-on: ubuntu-24.04
-    timeout-minutes: 35
-    strategy:
-      fail-fast: false
-      matrix:
-        revision: [patch, baseline]
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ matrix.revision == 'patch' && env.PATCH_SHA || env.BASE_SHA }}
-          fetch-depth: 2
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-      - name: Verify source and install locked dependencies
-        run: |
-          test "$(git rev-parse HEAD)" = "${{ matrix.revision == 'patch' && env.PATCH_SHA || env.BASE_SHA }}"
-          if [[ "${{ matrix.revision }}" == patch ]]; then test "$(git rev-parse HEAD^)" = "$BASE_SHA"; fi
-          git show -s --format='%H %P'
-          node --version
-          uname -m
-          corepack enable
-          pnpm --version
-          pnpm install --frozen-lockfile
-      - name: Jest
-        run: pnpm test --maxWorkers=2
-      - name: Package build and smoke test
-        run: |
-          node packages/charts/scripts/move_txt_files.js
-          pnpm build
-          pnpm test:pack
-      - name: Changed-file ESLint
-        if: matrix.revision == 'patch'
-        run: |
-          mapfile -t files < <(git diff --name-only "${{ env.BASE_SHA }}" "${{ env.PATCH_SHA }}" -- '*.ts' '*.tsx')
-          test "${#files[@]}" -gt 0
-          pnpm lint:it "${files[@]}"
-      - name: Type checks
-        run: pnpm typecheck:all
-      - name: Public API check
-        run: pnpm api:check
-      - name: Prettier and lockfile
-        run: |
-          pnpm prettier:check
-          pnpm dedupe --check
-      - name: Docs build
-        env:
-          DOCUSAURUS_URL: https://example.invalid
-          NODE_ENV: development
-          NODE_OPTIONS: --openssl-legacy-provider
-        run: |
-          pnpm typedoc
-          pnpm -C docs build
-      - name: Storybook build
-        env:
-          NODE_ENV: development
-          NODE_OPTIONS: --openssl-legacy-provider
-        run: pnpm storybook:build
-      - name: Build browser test server
-        env:
-          NODE_ENV: production
-        run: pnpm test:e2e:server:build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: browser-server-${{ matrix.revision }}
-          path: e2e_server/.out
-          include-hidden-files: true
-          if-no-files-found: error
   browser:
-    needs: core
     name: Browser (${{ matrix.revision }}, ${{ matrix.suite }})
     runs-on: ${{ matrix.suite == 'a11y' && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}
     container: mcr.microsoft.com/playwright:v1.63.0-noble
@@ -102,6 +31,7 @@ jobs:
       - name: Verify source and install locked dependencies
         shell: bash
         run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           test "$(git rev-parse HEAD)" = "${{ matrix.revision == 'patch' && env.PATCH_SHA || env.BASE_SHA }}"
           git show -s --format='%H %P'
           node --version
@@ -114,6 +44,8 @@ jobs:
         with:
           name: browser-server-${{ matrix.revision }}
           path: e2e/server
+          run-id: 47603606073
+          github-token: ${{ github.token }}
       - name: Chromium visual and accessibility tests
         shell: bash
         env:
