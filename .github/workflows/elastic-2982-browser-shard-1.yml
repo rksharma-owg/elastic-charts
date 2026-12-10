@@ -1,0 +1,76 @@
+name: Elastic Charts 2982 visual shard 1 retry
+on:
+  push:
+    branches: [ci/elastic-2982-browser-shard-1]
+permissions:
+  contents: read
+  actions: read
+env:
+  NODE_VERSION: 24.22.3
+  BASE_SHA: f8e4ba09e9bf41591663f01f93aedd646f737dbb
+  PATCH_SHA: 5d110b912ea94533445563f4041934416b80cabf
+jobs:
+  browser:
+    name: Browser (${{ matrix.revision }}, ${{ matrix.suite }})
+    runs-on: ${{ matrix.suite == 'a11y' && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        revision: [patch]
+        suite: [1]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.revision == 'patch' && env.PATCH_SHA || env.BASE_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Verify source and install locked dependencies
+        shell: bash
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git rev-parse HEAD)" = "${{ matrix.revision == 'patch' && env.PATCH_SHA || env.BASE_SHA }}"
+          git show -s --format='%H %P'
+          node --version
+          uname -m
+          corepack enable
+          pnpm --version
+          pnpm install --frozen-lockfile --filter charts-e2e
+          test "$(cd e2e && node -p "require('@playwright/test/package.json').version")" = 1.63.0
+      - uses: actions/download-artifact@v4
+        if: matrix.revision == 'patch'
+        with:
+          name: browser-server-patch
+          path: e2e/server
+          run-id: 48598960560
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        if: matrix.revision == 'baseline'
+        with:
+          name: browser-server-baseline
+          path: e2e/server
+          run-id: 48597526986
+          github-token: ${{ github.token }}
+      - name: Chromium visual and accessibility tests
+        shell: bash
+        env:
+          ENV_URL: http://127.0.0.1:9002
+          PLAYWRIGHT_BLOB_REPORT: 'true'
+        run: |
+          node e2e/scripts/extract_examples.js
+          if [[ "${{ matrix.suite }}" == a11y ]]; then
+            pnpm -C e2e exec playwright test --project=chrome --config=playwright.a11y.config.ts
+          else
+            pnpm -C e2e exec playwright test --project=chrome --shard="${{ matrix.suite }}/5"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-results-${{ matrix.revision }}-${{ matrix.suite }}
+          path: |
+            e2e/reports
+            e2e/test_failures
+          if-no-files-found: warn
