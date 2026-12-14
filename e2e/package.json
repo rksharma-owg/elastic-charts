@@ -1,0 +1,34 @@
+{
+  "name": "charts-e2e",
+  "private": "true",
+  "description": "Visual regression test runner",
+  "license": "SEE LICENSE IN LICENSE.txt",
+  "scripts": {
+    "clean": "./scripts/clean.sh",
+    "test": "./scripts/start.sh",
+    "test:a11y": "./scripts/start.sh --a11y",
+    "start": "npx http-server ./server --port 9002",
+    "test:playwright": "./scripts/test.sh",
+    "test:playwright:a11y": "./scripts/test.sh --a11y",
+    "merge:reports": "ts-node --transpile-only ./merge_html_reports.ts",
+    "image-distance": "ts-node --transpile-only ./scripts/image_distance.ts",
+    "svg:screenshots": "./scripts/start.sh --renderer=svg -u",
+    "svg:review": "pnpm svg:screenshots && pnpm image-distance --cross --page --open",
+    "headless:screenshots": "./scripts/start.sh --renderer=headless all.test.ts -u",
+    "headless:review": "pnpm headless:screenshots && pnpm image-distance --cross=headless --page --open",
+    "playwright": "playwright"
+  },
+  "dependencies": {
+    "@playwright/test": "^1.63.0",
+    "@types/node": "^24.10.0",
+    "@types/pixelmatch": "^5.2.6",
+    "@types/pngjs": "^6.0.5",
+    "change-case": "^4.1.2",
+    "expect-playwright": "^0.8.0",
+    "pixelmatch": "^5.3.0",
+    "pngjs": "^7.0.0",
+    "slugify": "^1.6.5",
+    "ts-node": "^10.9.2",
+    "typescript": "~6.0.3"
+  }
+}

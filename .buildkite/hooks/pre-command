@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+source .buildkite/scripts/utils.sh
+
+echo '--- Setting job environment variables'
+
+
+# kibanamachine token to access org
+GITHUB_TOKEN=$(retry 5 5 vault read -field=github_token secret/ci/elastic-elastic-charts/kibanamachine)
+export GITHUB_TOKEN
+
+# charts github app to send checks
+GITHUB_AUTH=$(retry 5 5 vault read -field=auth secret/ci/elastic-elastic-charts/github | base64 -d)
+export GITHUB_AUTH
+
+FIREBASE_AUTH=$(retry 5 5 vault read -field=auth secret/ci/elastic-elastic-charts/firebase | base64 -d)
+export FIREBASE_AUTH
+
+BUILDKITE_TOKEN=$(retry 5 5 vault read -field=token secret/ci/elastic-elastic-charts/buildkite)
+export BUILDKITE_TOKEN
+
+source .buildkite/scripts/node_setup.sh
+
+cd '.buildkite'
+
+echo '--- Installing buildkite dependencies'
+
+retry 5 15 install_deps
+
+echo '--- Generating buildkite files'
+
+pnpm build:bk:types
+
+echo '--- Updating commit status for jobs'
+
+pnpm exec ts-node scripts/pre_command.ts
+
+cd '../'

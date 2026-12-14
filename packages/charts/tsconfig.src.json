@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig",
+  "compilerOptions": {
+    "outDir": "dist/esm",
+    "rootDir": "src",
+    "noUnusedLocals": true,
+    "removeComments": false,
+    "isolatedModules": true,
+    "declarationMap": false
+  },
+  "files": [],
+  "include": ["src/**/*"],
+  "exclude": ["**/*.test.*", "**/__mocks__", "src/mocks/**/*", "src/utils/data_samples/**/*"]
+}

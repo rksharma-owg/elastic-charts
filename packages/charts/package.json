@@ -1,0 +1,138 @@
+{
+  "name": "@elastic/charts",
+  "description": "Elastic-Charts data visualization library",
+  "version": "74.1.0",
+  "author": "Elastic DataVis",
+  "license": "SEE LICENSE IN LICENSE.txt",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.mjs",
+  "types": "./dist/cjs/index.d.ts",
+  "repository": "git@github.com:elastic/elastic-charts.git",
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist/**/*"
+  ],
+  "sideEffects": [
+    "**/*.css",
+    "**/*.scss"
+  ],
+  "exports": {
+    ".": {
+      "node": {
+        "import": {
+          "types": "./dist/esm/index.d.mts",
+          "module": "./dist/esm/index.mjs",
+          "default": "./dist/node/esm/index.mjs"
+        },
+        "require": {
+          "types": "./dist/cjs/index.d.ts",
+          "module": "./dist/cjs/index.js",
+          "default": "./dist/node/cjs/index.js"
+        }
+      },
+      "import": {
+        "types": "./dist/esm/index.d.mts",
+        "default": "./dist/esm/index.mjs"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./headless": {
+      "node": {
+        "import": {
+          "types": "./dist/esm/headless/index.d.mts",
+          "module": "./dist/esm/headless/index.mjs",
+          "default": "./dist/node/esm/headless/index.mjs"
+        },
+        "require": {
+          "types": "./dist/cjs/headless/index.d.ts",
+          "module": "./dist/cjs/headless/index.js",
+          "default": "./dist/node/cjs/headless/index.js"
+        }
+      },
+      "import": {
+        "types": "./dist/esm/headless/index.d.mts",
+        "default": "./dist/esm/headless/index.mjs"
+      },
+      "require": {
+        "types": "./dist/cjs/headless/index.d.ts",
+        "default": "./dist/cjs/headless/index.js"
+      }
+    },
+    "./package.json": "./package.json",
+    "./theme_light.css": "./dist/theme_light.css",
+    "./theme_dark.css": "./dist/theme_dark.css",
+    "./theme_only_light.css": "./dist/theme_only_light.css",
+    "./theme_only_dark.css": "./dist/theme_only_dark.css",
+    "./theme.scss": "./dist/theme.scss",
+    "./dist/theme_light.css": "./dist/theme_light.css",
+    "./dist/theme_dark.css": "./dist/theme_dark.css",
+    "./dist/theme_only_light.css": "./dist/theme_only_light.css",
+    "./dist/theme_only_dark.css": "./dist/theme_only_dark.css",
+    "./dist/theme.scss": "./dist/theme.scss"
+  },
+  "scripts": {
+    "autoprefix:css": "echo 'Autoprefixing...' && postcss dist/*.css --no-map --use autoprefixer -d dist",
+    "api:check": "pnpm build:ts && pnpm api:extract",
+    "api:check:local": "pnpm api:check --local",
+    "api:extract": "node scripts/api_extract.js",
+    "build": "pnpm build:ts && pnpm build:css",
+    "build:ts": "pnpm build:clean && pnpm build:compile && pnpm build:check",
+    "build:check": "echo 'Type checking dist...' && node scripts/check_dts.js && pnpm build:check:browsers",
+    "build:check:browsers": "echo 'Checking dist against browserslist...' && es-check checkBrowser --checkFeatures --module 'dist/esm/**/*.mjs' && es-check checkBrowser --checkFeatures 'dist/cjs/**/*.js'",
+    "build:css": "pnpm build:sass && pnpm autoprefix:css && pnpm concat:sass",
+    "build:clean": "echo 'Cleaning dist...' && rm -rf ./dist",
+    "build:compile": "echo 'Compiling...' && rslib build",
+    "build:sass": "echo 'Building sass...' && sass 'src/styles:dist' --style compressed --quiet --color --load-path ../../",
+    "build:watch": "echo 'Watching build...' && pnpm build:clean && pnpm build:css && rslib build --watch",
+    "concat:sass": "echo 'Concat SASS...' && node scripts/concat_sass.js",
+    "eui-colors:check": "echo 'Checking EUI colors...' && ts-node scripts/generate_eui_colors.ts --check",
+    "eui-colors:extract": "ts-node scripts/generate_eui_colors.ts",
+    "semantic-release": "semantic-release",
+    "test:pack": "node scripts/smoke_pack.js",
+    "typecheck": "tsc -p ./tsconfig.src.json --noEmit"
+  },
+  "dependencies": {
+    "@popperjs/core": "^2.11.8",
+    "@reduxjs/toolkit": "2.12.0",
+    "bezier-easing": "^2.1.0",
+    "chroma-js": "^2.4.2",
+    "classnames": "^2.2.6",
+    "d3-array": "^1.2.4",
+    "d3-cloud": "^1.2.5",
+    "d3-scale": "^3.3.0",
+    "d3-shape": "^2.0.0",
+    "immer": "11.1.8",
+    "react-redux": "9.2.0",
+    "ts-debounce": "^4.0.0",
+    "utility-types": "^3.10.0"
+  },
+  "peerDependencies": {
+    "moment": "^2.29.1",
+    "moment-timezone": "^0.5.32",
+    "react": "^18.0",
+    "react-dom": "^18.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "autoprefixer": "^9.0.0",
+    "es-check": "^9.9.1",
+    "postcss": "^8.3.0",
+    "postcss-cli": "^8.3.1"
+  },
+  "browserslist": [
+    "last 2 Chrome versions",
+    "last 2 Firefox versions",
+    "Firefox ESR",
+    "last 2 Safari versions",
+    "last 2 Edge versions",
+    "last 1 iOS versions",
+    "last 1 ChromeAndroid versions",
+    "last 1 Samsung versions"
+  ]
+}

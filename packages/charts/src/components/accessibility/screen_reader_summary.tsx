@@ -1,0 +1,31 @@
+/*
+ * Copyright Elasticsearch B.V. and/or licensed to Elasticsearch B.V. under one
+ * or more contributor license agreements. Licensed under the Elastic License
+ * 2.0 and the Server Side Public License, v 1; you may not use this file except
+ * in compliance with, at your election, the Elastic License 2.0 or the Server
+ * Side Public License, v 1.
+ */
+
+import React from 'react';
+import { connect } from 'react-redux';
+
+import { ScreenReaderDescription } from './screen_reader_description';
+import { ScreenReaderItems } from './screen_reader_items';
+import type { ScreenReaderSummaryData } from '../../state/selectors/get_screen_reader_summary';
+import { getScreenReaderSummarySelector } from '../../state/selectors/get_screen_reader_summary';
+
+const ScreenReaderSummaryComponent = ({ a11ySettings, screenReaderItems }: ScreenReaderSummaryData) => {
+  return (
+    <figcaption
+      className="echScreenReaderOnly"
+      id={`${a11ySettings.descriptionId}-summary`}
+      data-testid="echScreenReaderSummary"
+    >
+      <ScreenReaderDescription {...a11ySettings} />
+      <ScreenReaderItems {...a11ySettings} screenReaderItems={screenReaderItems} />
+    </figcaption>
+  );
+};
+
+/** @internal */
+export const ScreenReaderSummary = connect(getScreenReaderSummarySelector)(ScreenReaderSummaryComponent);

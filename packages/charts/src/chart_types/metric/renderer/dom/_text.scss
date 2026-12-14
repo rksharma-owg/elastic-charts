@@ -1,0 +1,130 @@
+.echMetricText {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: min-content auto min-content min-content;
+  height: 100%;
+  padding: var(--echMetricPadding, #{$padding});
+  line-height: 1.2;
+
+  &__gap {
+    overflow: hidden;
+  }
+
+  &__titlesBlock {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__titlesBlock {
+    &--left {
+      align-items: start;
+      text-align: left;
+    }
+
+    &--center {
+      align-items: center;
+      text-align: center;
+
+      .echMetricText__title {
+        button {
+          width: 100%;
+        }
+      }
+    }
+
+    &--right {
+      align-items: end;
+      text-align: right;
+    }
+  }
+
+  &__extraBlock {
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    padding-top: var(--echMetricExtraPaddingTop, 5px);
+
+    &--left {
+      justify-content: flex-start;
+    }
+    &--center {
+      justify-content: center;
+    }
+    &--right {
+      justify-content: flex-end;
+    }
+
+    // Vertical position modifiers
+    &--middle {
+      padding-top: 0;
+    }
+  }
+
+  &__valueBlock {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+
+    &--left {
+      justify-content: start;
+    }
+
+    &--center {
+      justify-content: center;
+    }
+
+    &--right {
+      justify-content: end;
+    }
+  }
+
+  &__title {
+    word-wrap: break-word;
+    width: 100%;
+
+    button {
+      width: 95%;
+      outline: none;
+      display: block;
+    }
+  }
+
+  &__subtitle {
+    padding-top: var(--echMetricTitleSubtitleGap, 5px);
+    font-weight: normal;
+    width: 95%;
+  }
+
+  &__extra {
+    font-weight: normal;
+  }
+
+  &__value {
+    position: relative;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  &__valueIcon {
+    padding-left: var(--echMetricPadding, #{$padding});
+  }
+
+  &__part {
+    font-weight: 500;
+  }
+
+  &__icon {
+    display: flex;
+
+    &--left {
+      justify-content: left;
+    }
+
+    &--right {
+      justify-content: right;
+    }
+  }
+}
