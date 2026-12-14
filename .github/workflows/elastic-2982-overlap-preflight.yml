@@ -8,7 +8,7 @@ permissions:
 env:
   NODE_VERSION: 24.22.3
   BASE_SHA: b1c7e1c95d837d86f7ea05251bd2a2c882a98e5a
-  PATCH_SHA: f76ab447851aa724e78e5d53686930e7bbd1199c
+  PATCH_SHA: 008e6e16d1e45bf8941f5629c5fc7356bd906b58
 jobs:
   core:
     name: Build and Jest (${{ matrix.revision }})
