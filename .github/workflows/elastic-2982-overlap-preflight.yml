@@ -1,4 +1,4 @@
-name: Elastic Charts 2982 baseline visual retry
+name: Elastic Charts 2982 visual comparison retries
 on:
   push:
     branches: [ci/elastic-2982-baseline-visual-retry]
@@ -18,8 +18,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        revision: [baseline]
-        suite: [3, 4]
+        include:
+          - revision: baseline
+            suite: 3
+          - revision: patch
+            suite: 4
     steps:
       - uses: actions/checkout@v4
         with:
