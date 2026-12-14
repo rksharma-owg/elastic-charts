@@ -1,7 +1,0 @@
-#!/usr/bin/env bash
-
-set -euo pipefail
-
-echo '--- Update commit status for jobs'
-
-pnpm exec ts-node .buildkite/scripts/pre_exit.ts

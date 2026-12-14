@@ -1,8 +1,0 @@
-{
-  "extends": "../tsconfig",
-  "compilerOptions": {
-    "resolveJsonModule": true
-  },
-  "include": ["../packages/charts/src/**/*", "./**/*", "../scripts/custom_matchers.mock.ts"],
-  "exclude": ["../**/*.test.*"]
-}
