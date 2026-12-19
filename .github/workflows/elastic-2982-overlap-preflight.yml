@@ -1,14 +1,14 @@
-name: Elastic Charts 2982 font registration preflight
+name: Elastic Charts 2982 explicit font refresh preflight
 on:
   push:
-    branches: [ci/elastic-2982-font-registration-dec15]
+    branches: [ci/elastic-2982-explicit-font-refresh]
 permissions:
   contents: read
   actions: read
 env:
   NODE_VERSION: 24.22.3
-  BASE_SHA: bf1d32d12054185ec5f2adce1016b15826ca9213
-  PATCH_SHA: acf9f4dcba953afa44cf624e878fb7416e03bc3b
+  BASE_SHA: 562779ef9edb13556cc51e59c8d27bf6b2573629
+  PATCH_SHA: cc312b2936437c715e3f0f30fa0cbd8472b9ed63
 jobs:
   core:
     name: Build and Jest (${{ matrix.revision }})
